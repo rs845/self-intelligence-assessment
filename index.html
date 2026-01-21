@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Self-Intelligence Assessment</title>
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+body {
+    font-family: 'Century Gothic', 'Futura', 'Trebuchet MS', Arial, sans-serif;
+    background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(30, 58, 138, 0.15);
+    overflow: hidden;
+}
+
+.header {
+    background: linear-gradient(135deg, #1e3a8a, #1e40af);
+    color: white;
+    padding: 40px;
+    text-align: center;
+}
+
+.header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    font-weight: 700;
+}
+
+.header p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    line-height: 1.6;
+}
+
+.progress-bar {
+    height: 6px;
+    background: #f3f4f6;
+    position: relative;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #1e3a8a, #1e40af);
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+.question-container {
+    padding: 40px;
+    min-height: 500px;
+}
+
+.question {
+    display: none;
+    animation: fadeIn 0.5s ease;
+}
+
+.question.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.question-number {
+    color: #1e3a8a;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+}
+
+.question-text {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 30px;
+    line-height: 1.5;
+}
+
+.slider-container {
+    margin: 40px 0;
+}
+
+.slider-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+    color: #4a5568;
+}
+
+.slider {
+    width: 100%;
+    height: 8px;
+    border-radius: 5px;
+    background: #e2e8f0;
+    outline: none;
+    -webkit-appearance: none;
+    margin-bottom: 20px;
+}
+
+.slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+    transition: transform 0.2s ease;
+}
+
+.slider::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+}
+
+.slider::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+}
+
+.current-value {
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #667eea;
+    margin-top: 10px;
+}
+
+.textarea-container {
+    margin: 30px 0;
+}
+
+.textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 20px;
+    border: 2px solid #f3f4f6;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-family: inherit;
+    resize: vertical;
+    transition: border-color 0.3s ease;
+}
+
+.textarea:focus {
+    outline: none;
+    border-color: #1e3a8a;
+    box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+}
+
+.navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 40px;
+    background: #f9fafb;
+    border-top: 1px solid #f3f4f6;
+}
+
+.btn {
+    padding: 12px 30px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #1e3a8a, #1e40af);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(30, 58, 138, 0.4);
+}
+
+.btn-secondary {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+.btn-secondary:hover {
+    background: #e5e7eb;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+.results {
+    display: none;
+    padding: 40px;
+    text-align: center;
+}
+
+.results.active {
+    display: block;
+}
+
+.score-circle {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1e3a8a, #1e40af);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 30px;
+    color: white;
+}
+
+.score-number {
+    font-size: 3rem;
+    font-weight: 700;
+}
+
+.score-label {
+    font-size: 1rem;
+    opacity: 0.9;
+}
+
+.metadata {
+    background: #f9fafb;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 30px;
+    text-align: left;
+}
+
+.metadata h3 {
+    color: #1f2937;
+    margin-bottom: 15px;
+}
+
+.metadata-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.metadata-item:last-child {
+    border-bottom: none;
+}
+
+.change-indicator {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    margin-left: 10px;
+}
+
+.high-changes {
+    background: #fed7d7;
+    color: #c53030;
+}
+
+.medium-changes {
+    background: #feebc8;
+    color: #dd6b20;
+}
+
+.low-changes {
+    background: #c6f6d5;
+    color: #38a169;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<h1>Self-Intelligence Assessment</h1>
+<p>Discover your capacity for self-awareness, emotional intelligence, and strategic self-regulation</p>
+</div>
+
+<div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+</div>
+
+<div class="question-container">
+    <div class="question active" data-question="0">
+        <div class="question-number">Question 1 of 20</div>
+        <div class="question-text">I notice when my attention drifts during important conversations or tasks</div>
+        <div class="slider-container">
+            <div class="slider-labels">
+                <span>Never notice</span>
+                <span>Always notice</span>
+            </div>
+            <input type="range" min="1" max="7" value="4" class="slider" data-question="0">
+            <div class="current-value">4</div>
+        </div>
+    </div>
+
+    <!-- Additional questions will be generated by JavaScript -->
+</div>
+
+<div class="navigation">
+    <button class="btn btn-secondary" id="prevBtn" onclick="previousQuestion()" disabled>Previous</button>
+    <span id="questionCounter">1 / 20</span>
+    <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">Next</button>
+</div>
+
+<div class="results" id="results">
+    <h2>Your Self-Intelligence Score</h2>
+    <div class="score-circle">
+        <div class="score-number" id="finalScore">--</div>
+        <div class="score-label">out of 112</div>
+    </div>
+    <h3 id="scoreInterpretation">--</h3>
+    <p id="scoreDescription">--</p>
+
+    <div class="metadata">
+        <h3>Assessment Insights</h3>
+        <div class="metadata-item">
+            <span>Total Time:</span>
+            <span id="totalTime">--</span>
+        </div>
+        <div class="metadata-item">
+            <span>Average Response Time:</span>
+            <span id="avgTime">--</span>
+        </div>
+        <div class="metadata-item">
+            <span>Answer Changes:</span>
+            <span id="totalChanges">--</span>
+        </div>
+        <div class="metadata-item">
+            <span>Decision Confidence:</span>
+            <span id="confidenceLevel">--</span>
+        </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="startOver()" style="margin-top: 20px;">Take Assessment Again</button>
+</div>
+</div>
+
+<script>
+const questions = [
+    "I notice when my attention drifts during important conversations or tasks",
+    "I can accurately predict how I'll feel in high-pressure situations before they happen",
+    "When I'm stressed or overwhelmed, I maintain awareness of my emotional state rather than operating on autopilot",
+    "I recognize recurring patterns in my decision-making, even when the situations seem different",
+    "I can resist immediate temptations when they conflict with my long-term goals",
+    "I stay present and focused during routine activities rather than rushing through them mentally elsewhere",
+    "I accurately identify the specific emotions I'm experiencing, not just 'good' or 'bad' feelings",
+    "When my current approach isn't working, I adapt my strategy rather than pushing harder with the same method",
+    "I can predict which types of situations will drain my energy versus energize me",
+    "I use specific techniques to manage my emotional responses during difficult conversations",
+    "I notice my internal reactions (thoughts, feelings, physical sensations) as they happen, not just in hindsight",
+    "I can identify what triggers my unproductive behaviors before those behaviors occur",
+    "When I set goals, I consistently follow through even when motivation decreases",
+    "I understand how my emotions influence my decision-making and can account for this",
+    "I can shift my attention back to the present moment when I notice it's wandering",
+    "I apply lessons from past experiences to similar current situations consistently",
+    "Think of a recent high-pressure situation. Describe: a) What you noticed about your internal state during it, b) What patterns from past similar situations you recognized, and c) How you managed your response.",
+    "When you're operating at your best (most productive, focused, fulfilled), what specific conditions are present? List 3-5 factors.",
+    "What's one recurring pattern in your behavior or decision-making that you wish you could change? How does this pattern typically play out?",
+    "Describe a time in the last month when you successfully used self-awareness to make a better choice than you might have made on autopilot."
+];
+
+const sliderLabels = [
+    ["Never notice", "Always notice"],
+    ["Never accurate", "Always accurate"],
+    ["Always autopilot", "Always aware"],
+    ["Never recognize", "Always recognize"],
+    ["Never resist", "Always resist"],
+    ["Always rushing mentally", "Always present"],
+    ["Very general", "Very specific"],
+    ["Always push harder", "Always adapt"],
+    ["Never predict", "Always predict"],
+    ["No techniques", "Consistent techniques"],
+    ["Only hindsight", "Real-time awareness"],
+    ["Never before", "Always before"],
+    ["Rarely follow through", "Always follow through"],
+    ["Don't understand influence", "Fully understand and account"],
+    ["Can't shift back", "Easily shift back"],
+    ["Never apply", "Always apply"]
+];
+
+let currentQuestion = 0;
+let answers = new Array(20).fill(null);
+let startTime = Date.now();
+let questionStartTime = Date.now();
+let questionTimes = [];
+let answerChanges = new Array(20).fill(0);
+let totalChanges = 0;
+
+function initializeQuiz() {
+    generateAllQuestions();
+    updateProgress();
+    updateNavigation();
+    questionStartTime = Date.now();
+}
+
+function generateAllQuestions() {
+    const container = document.querySelector('.question-container');
+    container.innerHTML = '';
+
+    questions.forEach((question, index) => {
+        const questionDiv = document.createElement('div');
+        questionDiv.className = `question ${index === 0 ? 'active' : ''}`;
+        questionDiv.setAttribute('data-question', index);
+
+        if (index < 16) {
+            // Slider questions
+            questionDiv.innerHTML = `
+                <div class="question-number">Question ${index + 1} of 20</div>
+                <div class="question-text">${question}</div>
+                <div class="slider-container">
+                    <div class="slider-labels">
+                        <span>${sliderLabels[index][0]}</span>
+                        <span>${sliderLabels[index][1]}</span>
+                    </div>
+                    <input type="range" min="1" max="7" value="4" class="slider" data-question="${index}" oninput="updateSliderValue(this)" onchange="recordAnswer(${index}, this.value)">
+                    <div class="current-value">4</div>
+                </div>
+            `;
+        } else {
+            // Text area questions
+            questionDiv.innerHTML = `
+                <div class="question-number">Question ${index + 1} of 20</div>
+                <div class="question-text">${question}</div>
+                <div class="textarea-container">
+                    <textarea class="textarea" placeholder="Type your response here..." data-question="${index}" oninput="recordAnswer(${index}, this.value)"></textarea>
+                </div>
+            `;
+        }
+
+        container.appendChild(questionDiv);
+    });
+}
+
+function updateSliderValue(slider) {
+    const currentValueDiv = slider.nextElementSibling;
+    currentValueDiv.textContent = slider.value;
+}
+
+function recordAnswer(questionIndex, value) {
+    // Only count as a change if there was a previous answer AND it's different
+    if (answers[questionIndex] !== null && answers[questionIndex] !== value && answers[questionIndex] !== "4") {
+        answerChanges[questionIndex]++;
+        totalChanges++;
+    }
+    answers[questionIndex] = value;
+}
+
+function nextQuestion() {
+    if (currentQuestion < 19) {
+        // Record time for current question
+        questionTimes[currentQuestion] = Date.now() - questionStartTime;
+
+        // Hide current question
+        document.querySelector(`[data-question="${currentQuestion}"]`).classList.remove('active');
+
+        currentQuestion++;
+
+        // Show next question
+        document.querySelector(`[data-question="${currentQuestion}"]`).classList.add('active');
+
+        updateProgress();
+        updateNavigation();
+        questionStartTime = Date.now();
+    } else {
+        showResults();
+    }
+}
+
+function previousQuestion() {
+    if (currentQuestion > 0) {
+        // Record time for current question
+        questionTimes[currentQuestion] = Date.now() - questionStartTime;
+
+        // Hide current question
+        document.querySelector(`[data-question="${currentQuestion}"]`).classList.remove('active');
+
+        currentQuestion--;
+
+        // Show previous question
+        document.querySelector(`[data-question="${currentQuestion}"]`).classList.add('active');
+
+        updateProgress();
+        updateNavigation();
+        questionStartTime = Date.now();
+    }
+}
+
+function updateProgress() {
+    const progress = ((currentQuestion + 1) / 20) * 100;
+    document.getElementById('progressFill').style.width = `${progress}%`;
+    document.getElementById('questionCounter').textContent = `${currentQuestion + 1} / 20`;
+}
+
+function updateNavigation() {
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    prevBtn.disabled = currentQuestion === 0;
+
+    if (currentQuestion === 19) {
+        nextBtn.textContent = 'See Results';
+    } else {
+        nextBtn.textContent = 'Next';
+    }
+}
+
+function showResults() {
+    // Record final question time
+    questionTimes[currentQuestion] = Date.now() - questionStartTime;
+
+    // Calculate scores by component (only first 16 questions)
+    const numericAnswers = answers.slice(0, 16).map(a => parseInt(a) || 4);
+    const totalScore = numericAnswers.reduce((sum, answer) => sum + answer, 0);
+
+    // Component scoring (based on question mapping)
+    const mindfulnessQuestions = [0, 2, 5, 10, 14]; // Questions 1,3,6,11,15
+    const emotionalIntelligenceQuestions = [1, 6, 9, 13]; // Questions 2,7,10,14
+    const selfRegulationQuestions = [4, 7, 12]; // Questions 5,8,13
+    const patternRecognitionQuestions = [3, 8, 11, 15]; // Questions 4,9,12,16
+
+    const mindfulnessScore = mindfulnessQuestions.reduce((sum, i) => sum + numericAnswers[i], 0);
+    const eiScore = emotionalIntelligenceQuestions.reduce((sum, i) => sum + numericAnswers[i], 0);
+    const regulationScore = selfRegulationQuestions.reduce((sum, i) => sum + numericAnswers[i], 0);
+    const patternScore = patternRecognitionQuestions.reduce((sum, i) => sum + numericAnswers[i], 0);
+
+    // Calculate percentages for each component
+    const mindfulnessPercent = Math.round((mindfulnessScore / 35) * 100); // 5 questions * 7 max = 35
+    const eiPercent = Math.round((eiScore / 28) * 100); // 4 questions * 7 max = 28
+    const regulationPercent = Math.round((regulationScore / 21) * 100); // 3 questions * 7 max = 21
+    const patternPercent = Math.round((patternScore / 28) * 100); // 4 questions * 7 max = 28
+
+    // Calculate metadata
+    const totalTime = Date.now() - startTime;
+    const avgTime = questionTimes.reduce((sum, time) => sum + time, 0) / questionTimes.length;
+
+    // Determine confidence level based on changes and time
+    let confidenceLevel;
+    if (totalChanges <= 2 && avgTime > 8000) {
+        confidenceLevel = 'High (deliberate responses)';
+    } else if (totalChanges <= 5) {
+        confidenceLevel = 'Medium (some hesitation)';
+    } else {
+        confidenceLevel = 'Low (frequent changes)';
+    }
+
+    // Component-based interpretation
+    let interpretation, description;
+    const overallPercent = Math.round((totalScore / 112) * 100);
+
+    // Identify strengths and growth areas
+    const components = [
+        { name: 'Mindfulness', percent: mindfulnessPercent, score: mindfulnessScore },
+        { name: 'Emotional Intelligence', percent: eiPercent, score: eiScore },
+        { name: 'Self-Regulation', percent: regulationPercent, score: regulationScore },
+        { name: 'Pattern Recognition', percent: patternPercent, score: patternScore }
+    ];
+
+    const sortedComponents = [...components].sort((a, b) => b.percent - a.percent);
+    const strongest = sortedComponents[0];
+    const weakest = sortedComponents[3];
+
+    if (overallPercent >= 76) {
+        interpretation = 'Advanced Self-Intelligence';
+        description = `You demonstrate strong capabilities across most areas. Your strongest component is ${strongest.name} (${strongest.percent}%), while ${weakest.name} (${weakest.percent}%) offers the most growth potential. You likely use self-knowledge strategically and adapt well to challenges.`;
+    } else if (overallPercent >= 58) {
+        interpretation = 'Developing Self-Intelligence';
+        description = `You have solid foundations with clear growth opportunities. ${strongest.name} is your strength at ${strongest.percent}%, but developing your ${weakest.name} (${weakest.percent}%) could significantly enhance your overall effectiveness. Focus on integrating your strengths while building weaker areas.`;
+    } else if (overallPercent >= 40) {
+        interpretation = 'Emerging Self-Intelligence';
+        description = `You're building awareness but may struggle with consistent application. While ${strongest.name} shows promise at ${strongest.percent}%, your ${weakest.name} at ${weakest.percent}% suggests significant opportunity for growth. Developing systematic approaches in weaker areas will accelerate your progress.`;
+    } else {
+        interpretation = 'Foundation Self-Intelligence';
+        description = `This is your starting point with substantial growth opportunities ahead. Even your strongest area, ${strongest.name} (${strongest.percent}%), has room for development. Focus first on building ${weakest.name} fundamentals, as this will create a foundation for integrating other capabilities.`;
+    }
+
+    // Hide questions, show results
+    document.querySelector('.question-container').style.display = 'none';
+    document.querySelector('.navigation').style.display = 'none';
+    document.getElementById('results').classList.add('active');
+
+    // Display results
+    document.getElementById('finalScore').textContent = totalScore;
+    document.getElementById('scoreInterpretation').textContent = interpretation;
+    document.getElementById('scoreDescription').textContent = description;
+
+    // Display metadata
+    document.getElementById('totalTime').textContent = formatTime(totalTime);
+    document.getElementById('avgTime').textContent = formatTime(avgTime);
+    document.getElementById('totalChanges').innerHTML = totalChanges + getChangeIndicator(totalChanges);
+    document.getElementById('confidenceLevel').textContent = confidenceLevel;
+
+    // Log detailed data (you could send this to your backend)
+    console.log('Assessment Results:', {
+        totalScore: totalScore,
+        overallPercent: overallPercent,
+        interpretation: interpretation,
+        componentScores: {
+            mindfulness: { score: mindfulnessScore, percent: mindfulnessPercent },
+            emotionalIntelligence: { score: eiScore, percent: eiPercent },
+            selfRegulation: { score: regulationScore, percent: regulationPercent },
+            patternRecognition: { score: patternScore, percent: patternPercent }
+        },
+        strongest: strongest,
+        weakest: weakest,
+        totalTime: totalTime,
+        avgTime: avgTime,
+        totalChanges: totalChanges,
+        answerChanges: answerChanges,
+        questionTimes: questionTimes,
+        textResponses: answers.slice(16, 20),
+        confidenceLevel: confidenceLevel
+    });
+}
+
+function getChangeIndicator(changes) {
+    if (changes <= 3) {
+        return '<span class="change-indicator low-changes">Decisive</span>';
+    } else if (changes <= 8) {
+        return '<span class="change-indicator medium-changes">Thoughtful</span>';
+    } else {
+        return '<span class="change-indicator high-changes">Uncertain</span>';
+    }
+}
+
+function formatTime(milliseconds) {
+    const seconds = Math.floor(milliseconds / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+
+    if (minutes > 0) {
+        return `${minutes}m ${remainingSeconds}s`;
+    } else {
+        return `${remainingSeconds}s`;
+    }
+}
+
+function startOver() {
+    currentQuestion = 0;
+    answers = new Array(20).fill(null);
+    startTime = Date.now();
+    questionStartTime = Date.now();
+    questionTimes = [];
+    answerChanges = new Array(20).fill(0);
+    totalChanges = 0;
+
+    document.getElementById('results').classList.remove('active');
+    document.querySelector('.question-container').style.display = 'block';
+    document.querySelector('.navigation').style.display = 'flex';
+
+    initializeQuiz();
+}
+
+// Initialize the quiz when page loads
+document.addEventListener('DOMContentLoaded', initializeQuiz);
+</script>
+</body>
+</html>
